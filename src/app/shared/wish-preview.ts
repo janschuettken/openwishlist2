@@ -3,8 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
 import { AuthStore } from '../core/auth.store';
 import { I18n, TPipe } from '../core/i18n';
-import { Wish, shortUrl } from '../core/models';
-import { ToastService } from '../core/ui.services';
+import { isFullyClaimed, shortUrl } from '../core/models';
+import { ConfirmService, ToastService } from '../core/ui.services';
 import { Icon } from './icon';
 import { PreviewAction, WishPreview } from './wish-preview.service';
 import { RichTextPipe, Spinner } from './ui';
@@ -40,6 +40,18 @@ import { RichTextPipe, Spinner } from './ui';
             </button>
           </div>
           <div class="overflow-y-auto p-5">
+            <!-- Hinweis für Schenkende: schon von jemand anderem reserviert -->
+            @if (takenByOthers()) {
+              <div class="mb-4 flex items-start gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900">
+                <app-icon name="alert" [size]="18" class="mt-px shrink-0" />
+                <span>{{ 'claim.takenNotice' | t }}</span>
+              </div>
+            } @else if (w.claimedByUser > 0) {
+              <div class="mb-4 flex items-start gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:ring-emerald-900">
+                <app-icon name="check" [size]="18" class="mt-px shrink-0" />
+                <span>{{ 'claim.byYouNotice' | t }}</span>
+              </div>
+            }
             <h3 class="text-xl font-semibold break-words">{{ w.title }}</h3>
             @if (w.archived) {
               <span class="chip mt-2 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">{{ 'common.archived' | t }}</span>
@@ -48,7 +60,7 @@ import { RichTextPipe, Spinner } from './ui';
               <p class="mt-3 text-sm break-words text-slate-600 dark:text-slate-300" [innerHTML]="w.description | rich"></p>
             }
             @if (w.url) {
-              <a [href]="w.url" target="_blank" rel="noopener noreferrer" class="btn btn-secondary mt-4 w-full sm:w-auto">
+              <a [href]="w.url" target="_blank" rel="noopener noreferrer" class="btn btn-secondary mt-4 w-full sm:w-auto" (click)="openLink($event, w.url)">
                 <app-icon name="external" [size]="16" />{{ 'wish.openLink' | t: { host: host(w.url) } }}
               </a>
             }
@@ -80,6 +92,25 @@ export class WishPreviewDialog {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthStore);
   private readonly i18n = inject(I18n);
+  private readonly confirm = inject(ConfirmService);
+
+  /** Wunsch eines anderen, der schon vollständig von jemand anderem reserviert ist */
+  protected readonly takenByOthers = computed(() => {
+    const w = this.preview.current()?.wish;
+    return !!w && w.userId !== this.auth.user()?.userId && isFullyClaimed(w) && w.claimedByUser <= 0;
+  });
+
+  /** Vor dem Shop-Link warnen, wenn das Geschenk schon jemand anderes besorgt */
+  protected async openLink(e: MouseEvent, url: string) {
+    if (!this.takenByOthers()) return;
+    e.preventDefault();
+    const ok = await this.confirm.ask(this.i18n.t('claim.taken.confirm'), {
+      text: this.i18n.t('claim.takenNotice'),
+      confirmLabel: this.i18n.t('claim.taken.open'),
+      danger: false,
+    });
+    if (ok) window.open(url, '_blank', 'noopener');
+  }
 
   /** Aktionen des Aufrufers, bei eigenen Wünschen immer plus „Bearbeiten“ */
   protected readonly actions = computed<PreviewAction[]>(() => {

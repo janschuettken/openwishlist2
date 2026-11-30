@@ -126,6 +126,10 @@ export const DE = {
   'claim.byYou': 'Du verschenkst das',
   'claim.full': 'Wird schon verschenkt',
   'claim.partial': 'Teilweise reserviert',
+  'claim.takenNotice': 'Dieses Geschenk wird bereits von jemand anderem verschenkt.',
+  'claim.byYouNotice': 'Du hast dieses Geschenk reserviert.',
+  'claim.taken.confirm': 'Schon vergeben',
+  'claim.taken.open': 'Link trotzdem öffnen',
   'claim.free': 'Noch frei',
 
   // Listentypen

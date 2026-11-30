@@ -245,7 +245,7 @@ export class ListCard {
 @Component({
   selector: 'app-wish-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, TPipe],
+  imports: [Icon, TPipe, PlainTextPipe],
   template: `
     <article class="card group relative flex h-full flex-col overflow-hidden" [class.opacity-60]="wish().archived">
       <!-- Bild und Titel öffnen die große Vorschau -->
@@ -262,7 +262,9 @@ export class ListCard {
         }
         <div class="p-3">
           <h3 class="line-clamp-2 text-sm leading-snug font-semibold break-words sm:text-[15px]" [title]="wish().title">{{ wish().title }}</h3>
-          @if (wish().url) {
+          @if (wish().description) {
+            <p class="muted mt-1 line-clamp-2 text-xs break-words">{{ wish().description | plain }}</p>
+          } @else if (wish().url) {
             <p class="muted mt-1 flex items-center gap-1 truncate text-xs"><app-icon name="link" [size]="12" />{{ host() }}</p>
           }
         </div>

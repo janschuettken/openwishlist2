@@ -121,6 +121,10 @@ export const EN: Record<keyof typeof DE, string> = {
   'claim.byYou': 'You are gifting this',
   'claim.full': 'Already being gifted',
   'claim.partial': 'Partially reserved',
+  'claim.takenNotice': 'Someone else is already giving this gift.',
+  'claim.byYouNotice': 'You have reserved this gift.',
+  'claim.taken.confirm': 'Already taken',
+  'claim.taken.open': 'Open link anyway',
   'claim.free': 'Still available',
 
   'listType.private': 'Private',
